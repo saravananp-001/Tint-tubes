@@ -15,7 +15,7 @@ import 'weekly_repository.dart';
 ///
 /// Every player of 13 or over has their profile and score saved online;
 /// the leaderboard switch only decides whether other players see them.
-/// Nothing is uploaded for under-13s or after "Delete my online data".
+/// Nothing is uploaded for under-13s.
 class OnlineSync {
   OnlineSync(
     this._profile,
@@ -122,13 +122,6 @@ class OnlineSync {
       debugPrint('Online sync failed: $e');
       return false;
     }
-  }
-
-  /// Removes the online copy and stops further uploads. Returns false
-  /// if the deletion could not be done yet; it is retried later.
-  Future<bool> leave() {
-    _profile.uploadsOff = true;
-    return flush();
   }
 
   /// Works out where the player finished last week and pays the prize.

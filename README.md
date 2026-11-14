@@ -118,9 +118,8 @@ fully offline and the leaderboard is hidden.
   marker, stars, levels); `leaderboard/{uid}` holds the public row
   (nickname, stars, levels). The picture goes to Storage at
   `profile_photos/{uid}.jpg` and is readable only by its owner.
-- "Delete my online data" in Settings removes all of it and the
-  anonymous account, and stops uploads until the player joins the
-  leaderboard again.
+- The online copy is removed only if the player changes their age range
+  to under 13.
 - Code: `lib/data/cloud/`, `lib/data/online_sync.dart`,
   `lib/features/leaderboard/`. Rules: `firestore.rules`, `storage.rules`
   (deploy with `firebase deploy --only firestore:rules,storage`).

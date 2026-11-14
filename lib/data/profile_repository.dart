@@ -31,7 +31,6 @@ class ProfileRepository extends ChangeNotifier {
     'profile_photo',
     'profile_online',
     'profile_synced',
-    'profile_no_upload',
   };
 
   static const maxNameLength = 20;
@@ -54,20 +53,9 @@ class ProfileRepository extends ChangeNotifier {
   static bool mayGoOnline(AgeRange? age) =>
       age != null && age != AgeRange.under13;
 
-  /// Whether the player deleted their online data and so opted out of
-  /// uploads. Joining the leaderboard again clears it.
-  bool get uploadsOff => _prefs.getBool('profile_no_upload') ?? false;
-
-  set uploadsOff(bool value) {
-    if (value == uploadsOff) return;
-    _prefs.setBool('profile_no_upload', value);
-    if (value) _prefs.setBool('profile_online', false);
-    notifyListeners();
-  }
-
   /// Whether the profile and score are saved to the server: every player
-  /// of 13 or over who has not opted out.
-  bool get uploads => asked && mayGoOnline(ageRange) && !uploadsOff;
+  /// of 13 or over.
+  bool get uploads => asked && mayGoOnline(ageRange);
 
   /// Whether the player also appears on the public leaderboard.
   bool get online => (_prefs.getBool('profile_online') ?? false) && uploads;
@@ -115,7 +103,6 @@ class ProfileRepository extends ChangeNotifier {
       _prefs.setString('profile_photo', photoPath);
     }
     if (online != null) _prefs.setBool('profile_online', online);
-    if (online == true) _prefs.remove('profile_no_upload');
     _prefs.setBool('profile_asked', true);
     notifyListeners();
   }

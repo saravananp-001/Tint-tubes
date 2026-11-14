@@ -72,51 +72,6 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _confirmDeleteOnline(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.cloud_off_rounded, size: 40),
-        title: const Text('Delete your online data?'),
-        content: const Text(
-          'Your nickname, age range, picture and score are removed from '
-          'our server, you leave the leaderboard, and nothing more is '
-          'uploaded. Your progress on this device is kept.',
-          textAlign: TextAlign.center,
-        ),
-        actionsAlignment: MainAxisAlignment.spaceEvenly,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red.shade700,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    final done = await services.online.leave();
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            done
-                ? 'Your online data was deleted.'
-                : 'No connection. It will be deleted when you are next '
-                      'online.',
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = services.settings;
@@ -220,21 +175,6 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-                ListenableBuilder(
-                  listenable: services.profile,
-                  builder: (context, _) =>
-                      services.profile.uploads || services.profile.synced
-                      ? ListTile(
-                          leading: const Icon(Icons.cloud_off_rounded),
-                          title: const Text('Delete my online data'),
-                          subtitle: const Text(
-                            'Removes your profile and score from our '
-                            'server',
-                          ),
-                          onTap: () => _confirmDeleteOnline(context),
-                        )
-                      : const SizedBox.shrink(),
                 ),
                 ListTile(
                   leading: const Icon(Icons.help_outline_rounded),

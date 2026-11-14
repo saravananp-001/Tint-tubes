@@ -116,36 +116,6 @@ void main() {
     expect(cloud.saved, isEmpty);
   });
 
-  test('leaving deletes the online copy', () async {
-    profile.save(name: 'Asha', ageRange: AgeRange.adult, online: true);
-    await sync.flush();
-    expect(await sync.leave(), isTrue);
-    expect(cloud.deletes, 1);
-    expect(profile.online, isFalse);
-    expect(profile.synced, isFalse);
-
-    // Nothing more is uploaded after opting out.
-    progress.completeLevel(Difficulty.easy, 1, 3);
-    await sync.flush();
-    expect(cloud.saved, hasLength(1));
-
-    // Joining the leaderboard again resumes uploads.
-    profile.save(name: 'Asha', ageRange: AgeRange.adult, online: true);
-    await sync.flush();
-    expect(cloud.saved, hasLength(2));
-  });
-
-  test('a failed deletion is retried later', () async {
-    profile.save(name: 'Asha', ageRange: AgeRange.adult, online: true);
-    await sync.flush();
-    cloud.fail = true;
-    expect(await sync.leave(), isFalse);
-    expect(profile.synced, isTrue);
-    cloud.fail = false;
-    expect(await sync.flush(), isTrue);
-    expect(cloud.deletes, 1);
-  });
-
   test('daily puzzle scores follow the leaderboard switch', () async {
     final prefs = await SharedPreferences.getInstance();
     final daily = DailyRepository(prefs, progress);

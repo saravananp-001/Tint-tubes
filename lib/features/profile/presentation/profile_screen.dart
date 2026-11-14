@@ -41,10 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool get _mayGoOnline => ProfileRepository.mayGoOnline(_age);
 
   /// Whether saving now would store the profile on the server.
-  bool get _uploads =>
-      widget.onlineAvailable &&
-      _mayGoOnline &&
-      (!widget.profile.uploadsOff || _online);
+  bool get _uploads => widget.onlineAvailable && _mayGoOnline;
 
   @override
   void dispose() {
@@ -275,9 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _uploads
                           ? 'Your nickname, age range, picture and score '
                                 'are saved to our server. Other players '
-                                'never see your age range or picture. You '
-                                'can remove it with "Delete my online '
-                                'data" in Settings.'
+                                'never see your age range or picture.'
                           : 'This stays on your device. It is not sent to '
                                 'us or anyone else.',
                       style: const TextStyle(
