@@ -25,9 +25,12 @@ class AppBackground extends StatelessWidget {
             .dependOnInheritedWidgetOfExactType<CosmeticsScope>()
             ?.notifier
             ?.background ??
-        BackgroundTheme.night;
+        BackgroundTheme.clinic;
     return SizedBox.expand(
-      child: DecoratedBox(decoration: theme.decoration, child: child),
+      child: DecoratedBox(
+        decoration: theme.decoration,
+        child: CustomPaint(painter: theme.pattern, child: child),
+      ),
     );
   }
 }

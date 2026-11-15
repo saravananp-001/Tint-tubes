@@ -21,7 +21,7 @@ class CosmeticsRepository extends ChangeNotifier {
 
   BackgroundTheme get background =>
       BackgroundTheme.values.asNameMap()[_prefs.getString('background')] ??
-      BackgroundTheme.night;
+      BackgroundTheme.clinic;
 
   ConfettiStyle get confetti =>
       ConfettiStyle.values.asNameMap()[_prefs.getString('confetti')] ??

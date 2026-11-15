@@ -22,9 +22,9 @@ void main() {
     cosmetics.select(TubeStyle.jar);
     expect(cosmetics.tubeStyle, TubeStyle.jar);
 
-    expect(cosmetics.buy(BackgroundTheme.ocean), isTrue);
-    cosmetics.select(BackgroundTheme.ocean);
-    expect(cosmetics.background, BackgroundTheme.ocean);
+    expect(cosmetics.buy(BackgroundTheme.lab), isTrue);
+    cosmetics.select(BackgroundTheme.lab);
+    expect(cosmetics.background, BackgroundTheme.lab);
     expect(cosmetics.tubeStyle, TubeStyle.jar);
   });
 }

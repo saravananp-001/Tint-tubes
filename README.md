@@ -79,12 +79,14 @@ test/                           mirrors lib/
 
 - 11 achievements pay coins once each (`achievement.dart`); unlocked ones
   can be shared with the poster.
-- The shop sells tube styles (Jar 60, Flask 120), backgrounds (Ocean 40,
-  Sunset 80, Forest 80, Aurora 100, Candy 100), win effects (Stars 50,
-  Bubbles 50, Hearts 70) and streak freezes, defined in
+- The shop sells tube styles (Jar 60, Flask 120, Vial 100), backgrounds (Clinic
+  free, Lab 40, Pharmacy 80, Theatre 100), win effects (Stars 50,
+  Bubbles 50, Hearts 70, First aid 70) and streak freezes, defined in
   `core/theme/cosmetics.dart`.
 - Seasonal backgrounds (Festival, Winter, Spring, Summer; 60 each) are on
   sale only inside their `Season` and are kept once bought.
+- Every background is a gradient with faint artwork drawn over it
+  (`_ThemePattern`); there are no plain ones.
 - Settings: sound, vibration, colour-blind letters, pour speed, how to
   play, and reset progress.
 

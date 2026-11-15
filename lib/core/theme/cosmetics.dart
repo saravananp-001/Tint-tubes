@@ -16,7 +16,8 @@ abstract interface class Cosmetic {
 enum TubeStyle implements Cosmetic {
   classic('Classic', 0),
   jar('Jar', 60),
-  flask('Flask', 120);
+  flask('Flask', 120),
+  vial('Vial', 100);
 
   const TubeStyle(this.label, this.price);
 
@@ -30,7 +31,11 @@ enum TubeStyle implements Cosmetic {
 
   /// How far the opening is narrower than the body on each side, as a
   /// fraction of the tube width.
-  double get neck => this == flask ? 0.2 : 0;
+  double get neck => switch (this) {
+    flask => 0.2,
+    vial => 0.16,
+    _ => 0,
+  };
 
   /// Open outline of the glass inside [r], from the top-left of the opening
   /// round the bottom to the top-right.
@@ -84,6 +89,31 @@ enum TubeStyle implements Cosmetic {
           ..lineTo(r.right, y2)
           ..cubicTo(r.right, mid, r.right - n, mid, r.right - n, y1)
           ..lineTo(r.right - n, r.top);
+      case TubeStyle.vial:
+        // Medicine vial: short neck, square shoulders, flat base.
+        final n = w * neck;
+        final y1 = r.top + r.height * 0.09;
+        final y2 = r.top + r.height * 0.15;
+        final c = w * 0.16;
+        return Path()
+          ..moveTo(r.left + n, r.top)
+          ..lineTo(r.left + n, y1)
+          ..quadraticBezierTo(r.left, y1, r.left, y2)
+          ..lineTo(r.left, r.bottom - c)
+          ..arcToPoint(
+            Offset(r.left + c, r.bottom),
+            radius: Radius.circular(c),
+            clockwise: false,
+          )
+          ..lineTo(r.right - c, r.bottom)
+          ..arcToPoint(
+            Offset(r.right, r.bottom - c),
+            radius: Radius.circular(c),
+            clockwise: false,
+          )
+          ..lineTo(r.right, y2)
+          ..quadraticBezierTo(r.right, y1, r.right - n, y1)
+          ..lineTo(r.right - n, r.top);
     }
   }
 }
@@ -93,7 +123,8 @@ enum ConfettiStyle implements Cosmetic {
   classic('Confetti', 0),
   stars('Stars', 50),
   bubbles('Bubbles', 50),
-  hearts('Hearts', 70);
+  hearts('Hearts', 70),
+  firstAid('First aid', 70);
 
   const ConfettiStyle(this.label, this.price);
 
@@ -135,6 +166,8 @@ enum ConfettiStyle implements Cosmetic {
           ..cubicTo(-s * 1.6, -s * 0.2, -s * 0.6, -s * 1.2, 0, -s * 0.4)
           ..cubicTo(s * 0.6, -s * 1.2, s * 1.6, -s * 0.2, 0, s * 0.9)
           ..close();
+      case ConfettiStyle.firstAid:
+        return medicalCross(Offset.zero, r * 1.2);
     }
   }
 }
@@ -174,27 +207,21 @@ class Season {
 
 /// Backdrop behind every screen.
 enum BackgroundTheme implements Cosmetic {
-  night('Night', 0, [Color(0xFF1B1F3B), Color(0xFF2B1B4A), Color(0xFF14142B)]),
-  ocean('Ocean', 40, [Color(0xFF0B2A4A), Color(0xFF0E4D64), Color(0xFF071A2E)]),
-  sunset('Sunset', 80, [
-    Color(0xFF4A1942),
-    Color(0xFF8A2F4B),
-    Color(0xFF2B1230),
+  clinic('Clinic', 0, [
+    Color(0xFF0C3B4A),
+    Color(0xFF14707A),
+    Color(0xFF082A38),
   ]),
-  forest('Forest', 80, [
-    Color(0xFF0F2E24),
-    Color(0xFF1E4D3A),
-    Color(0xFF0A1C17),
+  lab('Lab', 40, [Color(0xFF14274A), Color(0xFF2A5C8A), Color(0xFF0C1830)]),
+  pharmacy('Pharmacy', 80, [
+    Color(0xFF3A1E5C),
+    Color(0xFF6B3FA0),
+    Color(0xFF22123A),
   ]),
-  aurora('Aurora', 100, [
-    Color(0xFF0B1E3F),
-    Color(0xFF1B6B6F),
-    Color(0xFF3B1E6B),
-  ]),
-  candy('Candy', 100, [
-    Color(0xFF5B1E5E),
-    Color(0xFFB03A7A),
-    Color(0xFF3A1B5C),
+  theatre('Theatre', 100, [
+    Color(0xFF0E3B2E),
+    Color(0xFF1F7A5C),
+    Color(0xFF082A20),
   ]),
   // Seasonal: on sale only for part of the year, kept for good once bought.
   lights('Festival', 60, [
@@ -232,6 +259,9 @@ enum BackgroundTheme implements Cosmetic {
   @override
   String get id => 'bg_$name';
 
+  /// Artwork drawn over the gradient.
+  CustomPainter get pattern => _ThemePattern(this);
+
   BoxDecoration get decoration => BoxDecoration(
     gradient: LinearGradient(
       begin: Alignment.topCenter,
@@ -239,4 +269,198 @@ enum BackgroundTheme implements Cosmetic {
       colors: colors,
     ),
   );
+}
+
+/// A plus sign centred on [c] whose arms reach [r] from the centre.
+Path medicalCross(Offset c, double r) {
+  final t = r * 0.36;
+  return Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: r * 2, height: t * 2),
+        Radius.circular(t * 0.3),
+      ),
+    )
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: t * 2, height: r * 2),
+        Radius.circular(t * 0.3),
+      ),
+    );
+}
+
+/// Faint artwork for a background: a grid of small shapes and, for some
+/// themes, one larger feature.
+class _ThemePattern extends CustomPainter {
+  const _ThemePattern(this.theme);
+
+  final BackgroundTheme theme;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / 5;
+    final fill = Paint()..color = const Color(0x14FFFFFF);
+    final stroke = Paint()
+      ..color = const Color(0x24FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (step * 0.025).clamp(0.8, 2.5)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    if (theme == BackgroundTheme.theatre) {
+      _theatre(canvas, size, step, stroke);
+      return;
+    }
+
+    var row = 0;
+    for (var y = step * 0.5; y < size.height; y += step, row++) {
+      for (var x = row.isEven ? step * 0.5 : step; x < size.width; x += step) {
+        _motif(canvas, Offset(x, y), step, fill, stroke);
+      }
+    }
+    if (theme == BackgroundTheme.clinic) _heartbeat(canvas, size, step, stroke);
+    if (theme == BackgroundTheme.lab) _bubbles(canvas, size, step, stroke);
+  }
+
+  void _motif(Canvas canvas, Offset c, double step, Paint fill, Paint stroke) {
+    switch (theme) {
+      case BackgroundTheme.clinic:
+        canvas.drawPath(medicalCross(c, step * 0.11), fill);
+      case BackgroundTheme.lab:
+        // Hexagon, as in a drawing of a molecule.
+        final path = Path();
+        for (var i = 0; i < 6; i++) {
+          final a = pi / 6 + i * pi / 3;
+          final p = c + Offset(cos(a), sin(a)) * (step * 0.15);
+          i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+        }
+        canvas.drawPath(path..close(), stroke);
+      case BackgroundTheme.pharmacy:
+        // Capsule, tilted, with one half filled.
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(-pi / 4);
+        final pill = RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: step * 0.34,
+            height: step * 0.14,
+          ),
+          Radius.circular(step * 0.07),
+        );
+        canvas.drawRRect(pill, stroke);
+        canvas.clipRect(Rect.fromLTRB(0, -step, step, step));
+        canvas.drawRRect(pill, fill);
+        canvas.restore();
+      case BackgroundTheme.lights:
+        canvas.drawCircle(c, step * 0.12, fill);
+        canvas.drawCircle(c, step * 0.045, fill);
+      case BackgroundTheme.winter:
+        for (var i = 0; i < 3; i++) {
+          final d = Offset(cos(i * pi / 3), sin(i * pi / 3)) * (step * 0.12);
+          canvas.drawLine(c - d, c + d, stroke);
+        }
+      case BackgroundTheme.spring:
+        for (var i = 0; i < 5; i++) {
+          final a = -pi / 2 + i * 2 * pi / 5;
+          canvas.drawCircle(
+            c + Offset(cos(a), sin(a)) * (step * 0.075),
+            step * 0.05,
+            fill,
+          );
+        }
+      case BackgroundTheme.summer:
+        canvas.drawCircle(c, step * 0.06, fill);
+        for (var i = 0; i < 8; i++) {
+          final d = Offset(cos(i * pi / 4), sin(i * pi / 4));
+          canvas.drawLine(c + d * (step * 0.09), c + d * (step * 0.14), stroke);
+        }
+      case BackgroundTheme.theatre:
+        break;
+    }
+  }
+
+  /// One heartbeat trace near the bottom.
+  void _heartbeat(Canvas canvas, Size size, double step, Paint stroke) {
+    final y0 = size.height * 0.84;
+    final line = Path()..moveTo(0, y0);
+    for (var x = 0.0; x < size.width; x += step * 2.5) {
+      line
+        ..lineTo(x + step * 1.0, y0)
+        ..lineTo(x + step * 1.2, y0 - step * 0.18)
+        ..lineTo(x + step * 1.4, y0 + step * 0.12)
+        ..lineTo(x + step * 1.6, y0 - step * 0.7)
+        ..lineTo(x + step * 1.8, y0 + step * 0.4)
+        ..lineTo(x + step * 2.0, y0)
+        ..lineTo(x + step * 2.5, y0);
+    }
+    canvas.drawPath(line, stroke);
+  }
+
+  /// Bubbles rising up one side.
+  void _bubbles(Canvas canvas, Size size, double step, Paint stroke) {
+    const bubbles = [
+      (0.86, 0.92, 0.22),
+      (0.74, 0.84, 0.12),
+      (0.9, 0.76, 0.16),
+      (0.8, 0.68, 0.08),
+      (0.88, 0.6, 0.11),
+      (0.82, 0.53, 0.06),
+    ];
+    for (final (x, y, r) in bubbles) {
+      canvas.drawCircle(
+        Offset(size.width * x, size.height * y),
+        step * r,
+        stroke,
+      );
+    }
+  }
+
+  /// Operating theatre: wall tiles and a surgical lamp shining down.
+  void _theatre(Canvas canvas, Size size, double step, Paint stroke) {
+    final tile = Paint()
+      ..color = const Color(0x0DFFFFFF)
+      ..strokeWidth = stroke.strokeWidth;
+    for (var x = step / 2; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), tile);
+    }
+    for (var y = step / 2; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), tile);
+    }
+
+    final lamp = Offset(size.width / 2, size.height * 0.1);
+    final r = step * 0.8;
+    final beam = Rect.fromLTRB(0, lamp.dy, size.width, size.height * 0.75);
+    canvas.drawPath(
+      Path()
+        ..moveTo(lamp.dx - r, lamp.dy)
+        ..lineTo(lamp.dx + r, lamp.dy)
+        ..lineTo(lamp.dx + r * 2.6, beam.bottom)
+        ..lineTo(lamp.dx - r * 2.6, beam.bottom)
+        ..close(),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x26FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(beam),
+    );
+    final head = Rect.fromCenter(center: lamp, width: r * 2, height: r * 0.7);
+    canvas.drawOval(head, Paint()..color = const Color(0x2EFFFFFF));
+    canvas.drawOval(head, stroke);
+    for (final dx in [-0.55, 0.0, 0.55]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: lamp + Offset(r * dx, 0),
+          width: r * 0.36,
+          height: r * 0.26,
+        ),
+        Paint()..color = const Color(0x40FFFFFF),
+      );
+    }
+    canvas.drawLine(lamp - Offset(0, r * 0.35), Offset(lamp.dx, 0), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_ThemePattern old) => old.theme != theme;
 }
