@@ -163,3 +163,20 @@ is exported as a 1080 px PNG in **Story** (9:16) or **Post** (1:1) shape and
 passed to the Android share sheet. The first share of each milestone pays 10 coins (`kShareReward`), only
 when an app is actually picked in the share sheet. Code lives in
 `lib/features/share/`.
+
+## Release builds
+
+- Release signing reads `android/key.properties` and
+  `android/upload-keystore.jks`. Neither is in git: keep a backup of both,
+  because Play Store updates must be signed with the same key. Without
+  them a release build falls back to the debug key.
+- Play Store: `flutter build appbundle --release`
+  (`build/app/outputs/bundle/release/app-release.aab`).
+- Direct install: `flutter build apk --release --split-per-abi` gives one
+  APK of about 20 MB per processor type; arm64-v8a fits almost every
+  current phone.
+- Debug builds use the id `com.tinttubes.game.dev`, and
+  `--android-project-arg devId=1` does the same for a release build, so a
+  test copy can sit next to the real game without touching its save.
+- The privacy policy is in `docs/privacy-policy.md` and, in the game,
+  under Settings, Privacy (`privacy_screen.dart`). Keep the two in step.

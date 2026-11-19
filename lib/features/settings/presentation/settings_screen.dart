@@ -5,6 +5,7 @@ import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../../data/settings_repository.dart';
 import '../../profile/presentation/profile_screen.dart';
+import 'privacy_screen.dart';
 
 /// Sound, vibration, pour speed, colour-blind symbols, help and reset.
 class SettingsScreen extends StatelessWidget {
@@ -172,6 +173,21 @@ class SettingsScreen extends StatelessWidget {
                           onlineAvailable: services.online.available,
                           onDone: () => Navigator.pop(ctx),
                         ),
+                      ),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Privacy'),
+                  subtitle: const Text('What is saved and how to delete it'),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PrivacyScreen(
+                        playerId: services.profile.synced
+                            ? services.online.cloud.playerId
+                            : null,
                       ),
                     ),
                   ),
